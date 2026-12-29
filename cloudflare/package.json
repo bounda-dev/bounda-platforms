@@ -1,0 +1,24 @@
+{
+  "name": "bounda-platforms-cloudflare",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "generate": "bounda generate && wrangler types",
+    "typecheck": "npm run generate && tsc --noEmit",
+    "dev": "npm run generate && wrangler dev",
+    "build": "npm run typecheck",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@bounda-dev/cloudflare": "^0.9.0",
+    "@bounda-dev/core": "^0.9.0"
+  },
+  "devDependencies": {
+    "@bounda-dev/cli": "^0.9.0",
+    "typescript": "~7.0.2",
+    "wrangler": "^4.177.0"
+  }
+}

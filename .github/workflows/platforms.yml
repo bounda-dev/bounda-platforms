@@ -1,0 +1,78 @@
+name: Platforms
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: platforms
+
+jobs:
+  update:
+    name: Update to the latest Bounda
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      release: ${{ steps.release.outputs.id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # No package's code runs here, where the token can push: each platform builds its own app.
+      - name: Install the latest versions
+        run: |
+          npm install --global --ignore-scripts npm@11
+          for app in cloudflare; do
+            (
+              cd "$app"
+              # Together, because each asks for the others at its own version.
+              npm install @bounda-dev/{core,cli}@latest "@bounda-dev/$app@latest"
+              npm update
+            )
+          done
+      # A new id each week, so that every app is deployed again even when no version changed.
+      - name: Push them, which deploys them
+        id: release
+        env:
+          ID: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          for app in cloudflare; do
+            jq -n --arg id "$ID" '{ id: $id }' > "$app/release.json"
+            git add "$app/package.json" "$app/package-lock.json" "$app/release.json"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: deploy the latest Bounda"
+          git push
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+
+  check:
+    name: ${{ matrix.name }}
+    needs: update
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Cloudflare
+            url: CLOUDFLARE_URL
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node check/check.mjs "$URL" "$RELEASE"
+        env:
+          URL: ${{ vars[matrix.url] }}
+          RELEASE: ${{ needs.update.outputs.release }}

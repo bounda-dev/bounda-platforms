@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bounda-platforms",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-09-21",
+  "workers_dev": true,
+  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
+  // Anyone can call it, and the account's free quota is shared: a check needs a few requests.
+  "ratelimits": [
+    { "name": "REQUESTS", "namespace_id": "2026122901", "simple": { "limit": 60, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+}
