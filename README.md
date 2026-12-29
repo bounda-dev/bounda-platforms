@@ -6,10 +6,10 @@ deploys it from the push, and [one check](check/check.mjs) runs against every on
 
 | Platform | App |
 | --- | --- |
-| Cloudflare Workers | [`cloudflare`](cloudflare) |
+| Cloudflare Workers | [`cloudflare`](cloudflare), at [bounda-platforms.benatespina.workers.dev](https://bounda-platforms.benatespina.workers.dev/release) |
 
 It is connected with Workers Builds: root directory `cloudflare`, build command `npm run build`, deploy command
-`npm run deploy`.
+`npx wrangler deploy`, and no preview builds.
 
 ## What is checked
 
@@ -37,4 +37,4 @@ They hold no personal data, and nothing in them is worth keeping. To start an ap
 ## Adding a platform
 
 Write its app in a folder of its own with those three answers, connect the folder to the platform's Git
-integration, and add it to the workflow, with its address in a repository variable.
+integration, and add it to the workflow, with its address.

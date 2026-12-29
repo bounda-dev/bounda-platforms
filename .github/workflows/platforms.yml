@@ -64,7 +64,7 @@ jobs:
       matrix:
         include:
           - name: Cloudflare
-            url: CLOUDFLARE_URL
+            url: https://bounda-platforms.benatespina.workers.dev
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,5 +74,5 @@ jobs:
           node-version: 24
       - run: node check/check.mjs "$URL" "$RELEASE"
         env:
-          URL: ${{ vars[matrix.url] }}
+          URL: ${{ matrix.url }}
           RELEASE: ${{ needs.update.outputs.release }}

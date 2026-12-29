@@ -9,8 +9,7 @@
     "generate": "bounda generate && wrangler types",
     "typecheck": "npm run generate && tsc --noEmit",
     "dev": "npm run generate && wrangler dev",
-    "build": "npm run typecheck",
-    "deploy": "wrangler deploy"
+    "build": "npm run typecheck"
   },
   "dependencies": {
     "@bounda-dev/cloudflare": "^0.9.0",
